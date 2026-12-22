@@ -940,8 +940,13 @@ def gguf_clip_loader(path):
                 # back to a path string and crashes on .decode().
                 sd["tokenizer_json"] = gguf_gemma4_tokenizer_loader(path)
             sd = sd_map_replace(sd, GEMMA3_SD_MAP)
-            sd = gemma3_norm_corrections(sd)
-            if arch != "gemma3":
+            if arch == "gemma3":
+                # llama.cpp stores Gemma 3 norms as 1 + w and comfy adds the 1 back.
+                # Comfy's Gemma 4 has no such offset (rms_norm_add = False), and the LTX 2.5
+                # Gemma 4 GGUF carries the final weights (q_norm 1.0234); subtracting 1
+                # there turns every prompt into noise.
+                sd = gemma3_norm_corrections(sd)
+            else:
                 sd = _merge_gemma4_fixups(path, sd)
         else:
             sd = sd_map_replace(sd, LLAMA_SD_MAP)
