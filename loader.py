@@ -278,7 +278,7 @@ def gguf_sd_loader(path, handle_prefix="model.diffusion_model.", is_text_model=F
         # weight — comfy's MiniMaxMusic3Tokenizer does .numpy().tobytes() on it,
         # so it has to survive verbatim. Wrapping it in a GGMLTensor (or letting
         # the non-weight float32 branch below dequantize it) destroys the bytes.
-        if sd_key == "tokenizer_json":
+        if sd_key == "tokenizer_json" or sd_key.startswith("hf_asset__"):
             if torch_tensor.dtype != torch.uint8:
                 # Some writers store the blob as floats — one float per byte
                 # (merge-ui's quantizer did this to every 1-D tensor). Byte
